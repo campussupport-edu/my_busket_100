@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>やりたいことリスト100</title>
+<style>
+  :root{
+    --bg:#fff8f0; --card:#ffffff; --ink:#3b2f2f; --sub:#8a7a72;
+    --main:#ff7a59; --main-dark:#e8613f; --line:#f1dfd2; --accent:#ffe6d6; --ok:#2e9e6b;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic UI","Noto Sans JP",Meiryo,sans-serif;
+    line-height:1.5; padding-bottom:140px; -webkit-text-size-adjust:100%;
+  }
+  .wrap{max-width:640px;margin:0 auto;padding:0 14px}
+  header{position:sticky;top:0;z-index:10;background:var(--bg);padding:10px 0 8px;border-bottom:1px solid var(--line)}
+  .head-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  h1{font-size:18px;margin:0}
+  .btn{
+    border:0;border-radius:999px;background:var(--main);color:#fff;font-weight:700;
+    padding:10px 16px;font-size:14px;cursor:pointer;min-height:44px;
+  }
+  .btn:active{background:var(--main-dark)}
+  .btn.ghost{background:var(--accent);color:var(--main-dark)}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .progress{display:flex;align-items:center;gap:10px;margin-top:6px}
+  .bar{flex:1;height:8px;background:var(--line);border-radius:99px;overflow:hidden}
+  .bar>i{display:block;height:100%;width:0;background:var(--main);transition:width .3s}
+  .count{font-size:13px;font-weight:700;white-space:nowrap}
+  .save-status{font-size:12px;color:var(--sub);margin-top:2px;min-height:18px}
+
+  section{display:none;padding-top:14px}
+  section.active{display:block}
+
+  .name-box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+  .name-box label{font-size:13px;color:var(--sub);white-space:nowrap}
+  .name-box input{flex:1;border:0;font-size:16px;outline:none;background:transparent;min-width:0}
+
+  ul{list-style:none;margin:0;padding:0}
+  .row{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+  .no{width:28px;text-align:right;font-size:12px;color:var(--sub);flex:none}
+  .row input{
+    flex:1;min-width:0;font-size:16px;padding:12px;border:1px solid var(--line);border-radius:10px;
+    background:var(--card);color:var(--ink);
+  }
+  .row input:focus{outline:2px solid var(--main);border-color:transparent}
+  .icon-btn{
+    flex:none;width:44px;height:44px;border:0;border-radius:10px;background:transparent;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;color:var(--sub);
+  }
+  .icon-btn:active{background:var(--accent);color:var(--main-dark)}
+  .icon-btn svg{width:22px;height:22px}
+  .add-row{display:flex;justify-content:center;margin:14px 0}
+
+  .item{
+    display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);
+    border-radius:12px;padding:6px 6px 6px 14px;margin-bottom:8px;
+  }
+  .item .txt{flex:1;min-width:0;font-size:15px}
+  .item .txt small{display:block;font-size:11px;color:var(--sub)}
+  .item .likes{flex:none;min-width:46px;text-align:center;font-size:13px;font-weight:700;color:var(--sub);line-height:1.1}
+  .item .likes .heart{display:block;font-size:20px;color:#e3d3cb}
+  .item .likes.on{color:#e0455f}
+  .item .likes.on .heart{color:#ff5d7a}
+  .seg{display:flex;gap:8px;margin:0 0 12px}
+  .seg button{flex:1;border:1px solid var(--line);background:#fff;color:var(--sub);border-radius:999px;padding:9px 8px;font-size:14px;font-weight:700;cursor:pointer;min-height:44px}
+  .seg button.active{background:var(--main);border-color:var(--main);color:#fff}
+  .item .btn{padding:8px 14px;min-height:40px;flex:none}
+  .item .btn.done{background:#e3f5ec;color:var(--ok)}
+  .hint{font-size:13px;color:var(--sub);margin:0 0 12px}
+
+  .gacha{text-align:center;padding:10px 0}
+  .machine{
+    background:var(--card);border:2px dashed var(--main);border-radius:20px;padding:20px 16px 24px;margin:12px 0 18px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;overflow:hidden;
+  }
+  .machine .result{font-size:20px;font-weight:800;word-break:break-word;min-height:56px;display:flex;align-items:center;justify-content:center}
+  .machine.pop .result{animation:pop .4s}
+
+  /* カプセルトイ */
+  .toy{position:relative;width:200px;height:310px}
+  .toy-svg{display:block;width:200px;height:260px}
+  .toy-svg .cp,.toy-svg .knob{transform-box:fill-box;transform-origin:center}
+  .machine.shake .toy-svg{animation:toyshake .3s infinite}
+  .machine.shake .toy-svg .cp{animation:jig .35s infinite}
+  .machine.shake .toy-svg .c2{animation-duration:.27s}
+  .machine.shake .toy-svg .c3{animation-duration:.31s;animation-direction:reverse}
+  .machine.shake .toy-svg .c4{animation-duration:.4s}
+  .machine.shake .toy-svg .c5{animation-duration:.29s;animation-direction:reverse}
+  .machine.shake .toy-svg .c6{animation-duration:.33s}
+  .machine.shake .toy-svg .c7{animation-duration:.37s;animation-direction:reverse}
+  .machine.shake .toy-svg .knob{animation:knobspin 1.5s linear}
+  @keyframes toyshake{0%,100%{transform:translateX(0) rotate(0)}25%{transform:translateX(-3px) rotate(-1deg)}75%{transform:translateX(3px) rotate(1deg)}}
+  @keyframes jig{0%,100%{transform:translate(0,0)}25%{transform:translate(7px,-9px)}50%{transform:translate(-6px,5px)}75%{transform:translate(5px,7px)}}
+  @keyframes knobspin{from{transform:rotate(0)}to{transform:rotate(720deg)}}
+
+  .capsule{position:absolute;left:74px;top:208px;width:52px;height:52px;opacity:0;z-index:2;pointer-events:none}
+  .capsule .top,.capsule .bot{position:absolute;left:0;width:52px;height:26px;transition:transform .55s ease-in,opacity .55s ease-in}
+  .capsule .top{top:0;border-radius:26px 26px 0 0;background:var(--cap,#ff7a59);box-shadow:inset 0 -3px 0 rgba(0,0,0,.12),inset 6px 6px 0 rgba(255,255,255,.35)}
+  .capsule .bot{top:26px;border-radius:0 0 26px 26px;background:#fff;box-shadow:inset 0 0 0 2px var(--cap,#ff7a59),inset 0 3px 0 rgba(0,0,0,.08)}
+  .machine.drop .capsule{animation:capdrop 1s forwards}
+  @keyframes capdrop{
+    0%{opacity:1;transform:translateY(-22px) scale(.55)}
+    45%{opacity:1;transform:translateY(40px) scale(1)}
+    62%{transform:translateY(26px)}
+    80%{transform:translateY(40px)}
+    100%{opacity:1;transform:translateY(36px) scale(1)}
+  }
+  .machine.open .capsule{animation:none;opacity:1;transform:translateY(36px)}
+  .machine.open .capsule .top{transform:translate(-18px,-34px) rotate(-40deg);opacity:0}
+  .machine.open .capsule .bot{transform:translate(8px,16px) rotate(18deg);opacity:0}
+  @keyframes pop{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}
+  .gacha .btn{font-size:18px;padding:14px 36px}
+  .gacha-note{font-size:13px;color:var(--ok);min-height:20px;margin-top:10px}
+
+  nav{
+    position:fixed;left:0;right:0;bottom:0;z-index:20;background:#fff;border-top:1px solid var(--line);
+    padding-bottom:env(safe-area-inset-bottom);
+  }
+  nav .wrap{display:flex;padding:0}
+  nav button{
+    flex:1;border:0;background:none;padding:10px 4px;font-size:12px;color:var(--sub);cursor:pointer;min-height:56px;
+  }
+  nav button b{display:block;font-size:20px;line-height:1.2}
+  nav button.active{color:var(--main-dark);font-weight:700}
+
+  #toast{
+    position:fixed;left:50%;bottom:90px;transform:translateX(-50%) translateY(20px);z-index:30;
+    background:#3b2f2f;color:#fff;padding:10px 18px;border-radius:99px;font-size:14px;opacity:0;pointer-events:none;
+    transition:.25s;max-width:90vw;text-align:center;
+  }
+  #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  /* ニックネーム入力(最初の画面) */
+  #welcome{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px}
+  #welcome[hidden]{display:none}
+  .welcome-card{width:100%;max-width:420px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px 20px;text-align:center}
+  .welcome-card h2{font-size:20px;margin:0 0 14px}
+  .welcome-card p{font-size:14px;margin:0 0 14px}
+  .welcome-card .small{font-size:12px;color:var(--sub);margin:14px 0 0}
+  .welcome-card input{width:100%;font-size:16px;padding:12px;border:1px solid var(--line);border-radius:10px;margin-bottom:12px}
+  .welcome-card input:focus{outline:2px solid var(--main);border-color:transparent}
+  .welcome-card .btn{width:100%}
+  .welcome-card .err{color:#c0392b;font-size:13px;min-height:20px;margin-top:8px}
+
+  /* PDF用(画面外で描画) */
+  #pdfStage{position:fixed;left:-10000px;top:0}
+  .pdf-page{width:794px;min-height:1123px;background:#fff;color:#222;padding:56px 56px 40px;font-family:"Hiragino Sans","Yu Gothic","Noto Sans JP",Meiryo,sans-serif}
+  .pdf-title{font-size:26px;font-weight:800;border-bottom:3px solid #ff7a59;padding-bottom:8px;margin:0 0 10px}
+  .pdf-meta{display:flex;justify-content:space-between;font-size:13px;color:#666;margin-bottom:16px}
+  .pdf-item{display:flex;gap:10px;font-size:15px;padding:5px 0;border-bottom:1px dotted #ddd}
+  .pdf-item .n{width:32px;text-align:right;color:#ff7a59;font-weight:700;flex:none}
+  .pdf-foot{margin-top:16px;text-align:right;font-size:11px;color:#999}
+
+  /* 印刷フォールバック */
+  #printArea{display:none}
+  @media print{
+    body>*:not(#printArea){display:none !important}
+    #printArea{display:block}
+    .pdf-page{page-break-after:always;width:auto}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="head-row">
+      <h1>📝 やりたいことリスト100</h1>
+      <button class="btn" id="pdfBtn">PDFに保存</button>
+    </div>
+    <div class="progress">
+      <div class="bar"><i id="barFill"></i></div>
+      <div class="count"><span id="countNum">0</span> / 100</div>
+    </div>
+    <div class="save-status" id="saveStatus"></div>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- 自分のリスト -->
+  <section id="tab-mine" class="active">
+    <div class="name-box">
+      <label for="nameInput">ニックネーム</label>
+      <input id="nameInput" type="text" maxlength="30" placeholder="ニックネーム(PDFにも表示)">
+    </div>
+    <ul id="list"></ul>
+    <div class="add-row"><button class="btn ghost" id="addBtn">＋ 項目を追加</button></div>
+    <div class="add-row"><button class="btn ghost" id="saveBtn">💾 いま保存する</button></div>
+    <p class="hint" style="text-align:center">入力内容は自動でこの端末に保存されます。</p>
+  </section>
+
+  <!-- みんなのやりたいこと -->
+  <section id="tab-shared">
+    <p class="hint">気になるものは「追加」を押すと、自分のリストに入ります。♥の数は、このリストから追加した人の数です。</p>
+    <div class="seg" role="group" aria-label="並び替え">
+      <button type="button" data-sort="new" class="active">🆕 新着順</button>
+      <button type="button" data-sort="likes">♥ いいね順</button>
+    </div>
+    <ul id="sharedList"></ul>
+  </section>
+
+  <!-- ガチャ -->
+  <section id="tab-gacha">
+    <div class="gacha">
+      <p class="hint">ガチャを回すと、やりたいことが1つ自分のリストに追加されます。</p>
+      <div class="machine" id="machine">
+        <div class="toy">
+          <svg class="toy-svg" viewBox="0 0 200 260" aria-hidden="true">
+            <circle cx="100" cy="85" r="70" fill="#e8f4ff" stroke="#9cc7ee" stroke-width="4"/>
+            <circle class="cp c1" cx="70" cy="110" r="17" fill="#ff7a59"/>
+            <circle class="cp c2" cx="105" cy="118" r="17" fill="#4a9df8"/>
+            <circle class="cp c3" cx="135" cy="100" r="17" fill="#f7c948"/>
+            <circle class="cp c4" cx="85" cy="75" r="17" fill="#58c48a"/>
+            <circle class="cp c5" cx="120" cy="68" r="17" fill="#b57bee"/>
+            <circle class="cp c6" cx="95" cy="45" r="15" fill="#ff7a59"/>
+            <circle class="cp c7" cx="62" cy="68" r="15" fill="#f7c948"/>
+            <path d="M42 62 A62 62 0 0 1 80 28" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".75"/>
+            <rect x="70" y="148" width="60" height="10" rx="3" fill="#d9d2cc"/>
+            <rect x="30" y="156" width="140" height="88" rx="16" fill="#ff7a59"/>
+            <rect x="30" y="156" width="140" height="14" rx="7" fill="#e8613f"/>
+            <g class="knob">
+              <circle cx="100" cy="197" r="22" fill="#fff"/>
+              <rect x="80" y="191" width="40" height="12" rx="6" fill="#ffb59f"/>
+            </g>
+            <rect x="76" y="218" width="48" height="20" rx="6" fill="#3b2f2f"/>
+            <rect x="50" y="244" width="100" height="10" rx="4" fill="#e8613f"/>
+          </svg>
+          <div class="capsule" id="capsule"><div class="top"></div><div class="bot"></div></div>
+        </div>
+        <div class="result" id="gachaResult">ボタンを押してね</div>
+      </div>
+      <button class="btn" id="gachaBtn">ガチャを回す！</button>
+      <div class="gacha-note" id="gachaNote"></div>
+    </div>
+  </section>
+</main>
+
+<nav>
+  <div class="wrap">
+    <button data-tab="mine" class="active"><b>✏️</b>自分のリスト</button>
+    <button data-tab="shared"><b>👥</b>みんなの</button>
+    <button data-tab="gacha"><b>🎁</b>ガチャ</button>
+  </div>
+</nav>
+
+<div id="welcome" hidden>
+  <div class="welcome-card">
+    <h2>📝 やりたいことリスト100</h2>
+    <div id="welcomeLoading">読み込み中…</div>
+    <div id="welcomeForm" hidden>
+      <p>ニックネームを入力して、はじめましょう。<br><b>本名・学籍番号・連絡先などは入力しないでください。</b></p>
+      <input id="nickInput" type="text" maxlength="30" placeholder="ニックネーム" autocomplete="off">
+      <button class="btn" id="startBtn" type="button">はじめる</button>
+      <div class="err" id="welcomeErr"></div>
+      <p class="small">入力内容は講座の運営のために保存・利用します。<br>途中から再開するときは、同じスマホ・同じブラウザで開いてください。</p>
+    </div>
+  </div>
+</div>
+<div id="toast"></div>
+<div id="pdfStage"></div>
+<div id="printArea"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script>
+/* =========================================================
+   ★ 先生が編集する場所 ★
+   みんなのやりたいこと / ガチャ用のリストは、ここを書き換えるだけで変更できます。
+   (データベース接続時は、データベース側のリストが優先され、ここは予備として使われます)
+   ========================================================= */
+let SHARED_LIST = [
+  "富士山に登る",
+  "海外に一人旅をする",
+  "47都道府県を制覇する",
+  "オーロラを見に行く",
+  "フルマラソンを完走する",
+  "楽器を1曲弾けるようになる",
+  "本を100冊読む",
+  "英語で外国人と1時間話す",
+  "資格を1つ取る",
+  "ゼロからアプリを作ってみる",
+  "ボランティアに参加する",
+  "お世話になった人に手紙を書く",
+  "自分の部屋を完璧に片付ける",
+  "毎朝5時に起きる生活を1か月続ける",
+  "一日中スマホを使わずに過ごす",
+  "料理のレパートリーを20品にする",
+  "友達とキャンプに行く",
+  "星空を見ながら朝まで語る",
+  "ヒッチハイクに挑戦する",
+  "長期インターンに参加する",
+  "新しい言語を学び始める",
+  "ライブやフェスに行く",
+  "自分の作品を人に見てもらう",
+  "ダンスを踊れるようになる",
+  "一人で映画館をはしごする",
+  "地元の祭りに運営として関わる",
+  "好きな人に気持ちを伝える",
+  "親に感謝の旅行をプレゼントする",
+  "ダイビングで海に潜る",
+  "夜行バスで知らない街へ行く",
+  "SNSで発信を100日続ける",
+  "ゼミや授業で発表して拍手をもらう",
+  "10km走れるようになる",
+  "寺や神社を巡って御朱印を集める",
+  "同じ大学の知らない人と友達になる",
+  "起業のアイデアを形にしてみる",
+  "貯金を30万円貯める",
+  "毎日日記を書く",
+  "家族全員で写真を撮る",
+  "自分史を書いてみる"
+];
+
+let GACHA_LIST = [
+  "朝日を見に早起きして海に行く",
+  "知らない電車に乗って終点まで行く",
+  "近所の知らないお店に入ってみる",
+  "友達に「ありがとう」を手紙で伝える",
+  "1日だけ違うジャンルの音楽を聴き続ける",
+  "お気に入りの1冊をだれかにプレゼントする",
+  "地元のおいしいものを3つ食べ歩く",
+  "10年後の自分に手紙を書く",
+  "知らない人に笑顔で挨拶をする",
+  "お弁当を自分で作って公園で食べる",
+  "一駅分の距離を歩いてみる",
+  "星座を3つ見つける",
+  "美術館や博物館に行く",
+  "おばあちゃん・おじいちゃんに電話する",
+  "コンビニで買ったことのない商品を全部試す",
+  "雨の日に傘をささずに散歩してみる(風邪に注意)",
+  "好きなことを3分間で人に熱弁する",
+  "1週間、寝る前のスマホをやめてみる",
+  "家族の昔の話を聞いてみる",
+  "いつもと違う道で通学する",
+  "夜景がきれいな場所を探して行く",
+  "手作りのお菓子を作って誰かに渡す",
+  "短い動画を1本撮って編集する",
+  "自分の好きなところを10個書き出す",
+  "動物とふれあえる場所に行く",
+  "知らない町の商店街をぶらぶらする",
+  "1日だけ「はい」と答える日にする",
+  "ずっと気になっていたことを今日調べる",
+  "お世話になった先生にお礼を伝える",
+  "ひとりカラオケで全力で歌う",
+  "好きな映画を友達とオールで語る",
+  "ラジオや歴史の番組を1つ聴いてみる",
+  "友達の好きなものを教えてもらい体験する",
+  "朝ごはんを丁寧に作って食べる",
+  "地図アプリを見ず、感覚で街を歩く",
+  "自分だけのベストソング10曲を選ぶ",
+  "花を1本買って部屋に飾る",
+  "日の出と日の入りを同じ日に見る",
+  "雪を見に行く",
+  "公園で何も考えずにボーっとする"
+];
+
+/* =========================================================
+   ★ Supabase(無料データベース)の接続設定 ★
+   空のままだと「この端末だけに保存するモード」で動きます。
+   ========================================================= */
+const SUPABASE_URL = "https://sexcovyidcdzpdzozqdf.supabase.co";   // 例: "https://xxxxxxxxxxxx.supabase.co"
+const SUPABASE_KEY = "sb_publishable_nM20H-FyW6hCtCGIOIdf2A_EwmpKB2o";   // anon key(または publishable key)。公開されても問題ないキーです
+
+const MAX = 100;
+const KEY = "yarita100_v1";
+const DB_CONFIGURED = !!(SUPABASE_URL && SUPABASE_KEY);
+const USE_DB = DB_CONFIGURED && !!window.supabase;
+let sb = null;
+let authed = false;
+
+/* ---------- 状態 ---------- */
+let items = [""];
+let userName = "";
+let srcMap = {};      // 本文 -> "shared" | "gacha"(自分で書いたものは "manual" 扱い)
+let dirty = false;    // サーバーに未送信の変更があるか
+let pending = false;  // 入力後、まだ保存処理をしていない変更があるか
+const $ = s => document.querySelector(s);
+const srcOf = t => srcMap[t] || "manual";
+const stamp = () => {
+  const t = new Date();
+  return String(t.getHours()).padStart(2,"0") + ":" + String(t.getMinutes()).padStart(2,"0");
+};
+
+/* ---------- 端末内の保存 / 読み込み ---------- */
+function load(){
+  try{
+    const raw = localStorage.getItem(KEY);
+    if(raw){
+      const d = JSON.parse(raw);
+      if(Array.isArray(d.items) && d.items.length) items = d.items.slice(0, MAX).map(String);
+      if(typeof d.name === "string") userName = d.name;
+      if(d.src && typeof d.src === "object") srcMap = d.src;
+      dirty = !!d.dirty;
+    }
+  }catch(e){ /* 保存データが使えない環境では空で開始 */ }
+}
+function writeLocal(){
+  localStorage.setItem(KEY, JSON.stringify({items, name:userName, src:srcMap, dirty}));
+}
+
+/* ---------- 保存(端末内 + データベース) ---------- */
+let saveTimer = null;
+function scheduleSave(){
+  pending = true;
+  $("#saveStatus").textContent = "入力中…";
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(saveNow, 600);
+}
+function saveNow(manual){
+  clearTimeout(saveTimer);
+  const isManual = manual === true;
+  if(!pending && !dirty && !isManual) return;
+  pending = false;
+  if(USE_DB) dirty = true;
+  let localOk = true;
+  try{ writeLocal(); }catch(e){ localOk = false; }
+
+  if(USE_DB && authed){ syncDB(isManual); return; }
+
+  if(localOk){
+    $("#saveStatus").textContent = `✓ 保存しました(${stamp()})`;
+    if(isManual) toast("保存しました");
+  }else{
+    $("#saveStatus").textContent = "⚠ この端末では保存できません(プライベートモードなど)";
+    if(isManual) toast("保存できませんでした");
+  }
+}
+
+let syncing = false, syncAgain = false;
+async function syncDB(announce){
+  if(!USE_DB || !authed) return;
+  if(syncing){ syncAgain = true; return; }
+  syncing = true;
+  $("#saveStatus").textContent = "送信中…";
+  try{
+    const payload = items.map(s => s.trim()).filter(Boolean).map(t => ({ t, s: srcOf(t) }));
+    const { error } = await sb.rpc("save_wishes", { p_nickname: userName.trim(), p_items: payload });
+    if(error) throw error;
+    dirty = false;
+    try{ writeLocal(); }catch(e){}
+    $("#saveStatus").textContent = `✓ 保存しました(${stamp()})`;
+    if(announce) toast("保存しました");
+  }catch(e){
+    console.error(e);
+    $("#saveStatus").textContent = "⚠ サーバーに送れませんでした(この端末には保存済み)";
+    if(announce) toast("送信できませんでした。通信を確認してください");
+  }finally{
+    syncing = false;
+    if(syncAgain){ syncAgain = false; syncDB(announce); }
+  }
+}
+
+/* ---------- 共通 ---------- */
+const filled = () => items.map(s => s.trim()).filter(Boolean);
+function updateProgress(){
+  const n = filled().length;
+  $("#countNum").textContent = n;
+  $("#barFill").style.width = n + "%";
+  $("#addBtn").disabled = items.length >= MAX;
+}
+function changed(){ updateProgress(); scheduleSave(); }
+
+let toastTimer;
+function toast(msg){
+  const t = $("#toast");
+  t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("show"), 1800);
+}
+
+/* ---------- 自分のリスト ---------- */
+const TRASH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>';
+
+function renderList(focusIdx){
+  const ul = $("#list");
+  ul.innerHTML = "";
+  items.forEach((v, i) => {
+    const li = document.createElement("li");
+    li.className = "row";
+
+    const no = document.createElement("span");
+    no.className = "no"; no.textContent = i + 1;
+
+    const inp = document.createElement("input");
+    inp.type = "text"; inp.maxLength = 100; inp.value = v;
+    inp.placeholder = "やりたいことを書こう";
+    inp.setAttribute("aria-label", "やりたいこと " + (i + 1));
+    inp.addEventListener("input", () => { items[i] = inp.value; changed(); });
+    inp.addEventListener("keydown", e => {
+      // 日本語入力の変換確定のEnterでは追加しない
+      if(e.key === "Enter" && !e.isComposing && e.keyCode !== 229){
+        e.preventDefault();
+        addRow(i + 1);
+      }
+    });
+
+    const del = document.createElement("button");
+    del.className = "icon-btn"; del.type = "button";
+    del.setAttribute("aria-label", (i + 1) + "番目を削除");
+    del.innerHTML = TRASH;
+    del.addEventListener("click", () => removeRow(i));
+
+    li.append(no, inp, del);
+    ul.appendChild(li);
+  });
+  updateProgress();
+  if(typeof focusIdx === "number"){
+    const el = ul.children[focusIdx] && ul.children[focusIdx].querySelector("input");
+    if(el){ el.focus(); el.scrollIntoView({block:"center", behavior:"smooth"}); }
+  }
+}
+function addRow(at){
+  if(items.length >= MAX){ toast("100個に達しました🎉"); return; }
+  items.splice(at, 0, "");
+  renderList(at);
+  scheduleSave();
+}
+function removeRow(i){
+  if(items[i].trim() && !confirm("この項目を削除しますか?\n「" + items[i].trim() + "」")) return;
+  if(items.length === 1) items[0] = "";
+  else items.splice(i, 1);
+  renderList();
+  scheduleSave();
+}
+
+/* 空き欄があればそこへ、なければ末尾に追加。成功したらtrue */
+function addText(text, source){
+  if(items.some(s => s.trim() === text)){ toast("すでに入っています"); return false; }
+  const empty = items.findIndex(s => s.trim() === "");
+  if(empty >= 0) items[empty] = text;
+  else if(items.length < MAX) items.push(text);
+  else { toast("100個に達しています"); return false; }
+  if(source) srcMap[text] = source;
+  renderList();
+  scheduleSave();
+  return true;
+}
+
+/* ---------- みんなのやりたいこと ---------- */
+let sharedData = null;     // [{content, created, likes, order}]
+let sharedSort = "new";    // "new"(新着順) | "likes"(いいね順)
+let sharedOrder = [];      // 画面に出している順(追加しても並びは動かさない)
+let sharedAddVersion = 0;  // 自分が追加するたびに増える(取得中の追加を検知するため)
+
+function ensureSharedData(){
+  if(sharedData) return;
+  sharedData = SHARED_LIST.map((t, i) => ({ content:t, created:null, likes:0, order:i }));
+  if(!USE_DB) refreshLocalLikes();
+}
+/* 端末だけで使うモードでは、いいね数=自分が追加したか(0 or 1) */
+function refreshLocalLikes(){
+  if(!sharedData) return;
+  const mine = new Set(items.map(s => s.trim()).filter(t => t && srcOf(t) === "shared"));
+  sharedData.forEach(d => { d.likes = mine.has(d.content) ? 1 : 0; });
+}
+/* データベースから「一覧 + いいね数」を取得。成功したら true */
+async function fetchShared(){
+  if(!USE_DB || !sb) return false;
+  const v = sharedAddVersion;
+  try{
+    const { data, error } = await sb.rpc("get_shared_items");
+    if(error) throw error;
+    if(!data || !data.length) return false;
+    if(v !== sharedAddVersion) return false;   // 取得中に自分が追加した → 画面の数を優先
+    sharedData = data.map((r, i) => ({
+      content: r.content, created: r.created_at || null, likes: Number(r.likes) || 0, order: i
+    }));
+    return true;
+  }catch(e){
+    console.warn("get_shared_items を取得できませんでした", e);
+    return false;
+  }
+}
+function sortedShared(){
+  const arr = sharedData.slice();
+  const ts = d => d.created ? (Date.parse(d.created) || 0) : 0;
+  if(sharedSort === "likes") arr.sort((a, b) => (b.likes - a.likes) || (a.order - b.order));
+  else arr.sort((a, b) => (ts(b) - ts(a)) || (a.order - b.order));
+  return arr;
+}
+function fmtDate(iso){
+  const t = new Date(iso);
+  return isNaN(t) ? "" : (t.getMonth() + 1) + "/" + t.getDate();
+}
+
+function renderShared(resort){
+  ensureSharedData();
+  const ul = $("#sharedList");
+  ul.innerHTML = "";
+  document.querySelectorAll(".seg button").forEach(b => b.classList.toggle("active", b.dataset.sort === sharedSort));
+  if(resort || !sharedOrder.length) sharedOrder = sortedShared().map(d => d.content);
+  const byContent = new Map(sharedData.map(d => [d.content, d]));
+  const mine = new Set(items.map(s => s.trim()));
+
+  sharedOrder.forEach(text => {
+    const d = byContent.get(text);
+    if(!d) return;
+    const li = document.createElement("li");
+    li.className = "item";
+
+    const txt = document.createElement("div");
+    txt.className = "txt";
+    txt.appendChild(document.createTextNode(d.content));
+    const ds = d.created ? fmtDate(d.created) : "";
+    if(ds){ const sm = document.createElement("small"); sm.textContent = ds + " 登録"; txt.appendChild(sm); }
+
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "btn";
+
+    const likes = document.createElement("span");
+    likes.className = "likes";
+    const heart = document.createElement("span"); heart.className = "heart"; heart.textContent = "♥";
+    const num = document.createElement("span"); num.className = "num";
+    likes.append(heart, num);
+    const paint = () => {
+      num.textContent = d.likes;
+      likes.classList.toggle("on", d.likes > 0);
+      likes.setAttribute("aria-label", "いいね " + d.likes + "件");
+    };
+    paint();
+
+    if(mine.has(d.content)){ b.textContent = "追加済み"; b.classList.add("done"); b.disabled = true; }
+    else {
+      b.textContent = "＋ 追加";
+      b.addEventListener("click", () => {
+        if(addText(d.content, "shared")){
+          sharedAddVersion++;
+          if(USE_DB) d.likes += 1; else refreshLocalLikes();
+          paint();
+          b.textContent = "追加済み"; b.classList.add("done"); b.disabled = true;
+          toast("自分のリストに追加しました");
+        }
+      });
+    }
+    li.append(txt, b, likes);
+    ul.appendChild(li);
+  });
+}
+
+/* 「みんなの」タブを開いたとき:最新のいいね数を取って並べ直す */
+async function openShared(){
+  ensureSharedData();
+  if(!USE_DB) refreshLocalLikes();
+  renderShared(true);
+  if(USE_DB && authed && !dirty && !pending && !syncing){
+    const ok = await fetchShared();
+    if(ok && $("#tab-shared").classList.contains("active")) renderShared(true);
+  }
+}
+
+/* ---------- ガチャ ---------- */
+let spinning = false;
+function runGacha(){
+  if(spinning) return;
+  const mine = new Set(items.map(s => s.trim()));
+  const pool = GACHA_LIST.filter(t => !mine.has(t));
+  const note = $("#gachaNote");
+  note.textContent = "";
+  if(!pool.length){ toast("ガチャの中身を全部引きました！"); return; }
+  if(filled().length >= MAX || (items.length >= MAX && items.every(s => s.trim()))){
+    toast("100個に達しています"); return;
+  }
+  spinning = true;
+  $("#gachaBtn").disabled = true;
+  const m = $("#machine"), r = $("#gachaResult");
+  const pick = pool[Math.floor(Math.random() * pool.length)];
+  const colors = ["#ff7a59", "#4a9df8", "#f7c948", "#58c48a", "#b57bee"];
+
+  // 前回の状態をリセット
+  m.classList.remove("pop", "shake", "drop", "open");
+  void m.offsetWidth;
+  $("#capsule").style.setProperty("--cap", colors[Math.floor(Math.random() * colors.length)]);
+  r.textContent = "ガチャガチャ回し中…";
+
+  // 1) ハンドルを回してカプセルがシャッフル
+  m.classList.add("shake");
+  // 2) カプセルが出口から落ちてくる
+  setTimeout(() => { m.classList.remove("shake"); m.classList.add("drop"); r.textContent = "コロン！"; }, 1500);
+  // 3) カプセルがパカッと開く
+  setTimeout(() => { m.classList.add("open"); }, 2500);
+  // 4) 結果を表示してリストに追加
+  setTimeout(() => {
+    r.textContent = pick;
+    void m.offsetWidth; m.classList.add("pop");
+    if(addText(pick, "gacha")) note.textContent = "✓ 自分のリストに追加しました！";
+    spinning = false;
+    $("#gachaBtn").disabled = false;
+  }, 3000);
+}
+
+/* ---------- PDF ---------- */
+function ymd(){
+  const d = new Date();
+  return d.getFullYear() + String(d.getMonth()+1).padStart(2,"0") + String(d.getDate()).padStart(2,"0");
+}
+function buildPages(list, container){
+  container.innerHTML = "";
+  const PER = 25;
+  const total = Math.max(1, Math.ceil(list.length / PER));
+  const dateStr = new Date().toLocaleDateString("ja-JP");
+  for(let p = 0; p < total; p++){
+    const page = document.createElement("div");
+    page.className = "pdf-page";
+    if(p === 0){
+      const h = document.createElement("h2");
+      h.className = "pdf-title"; h.textContent = "やりたいことリスト100";
+      const meta = document.createElement("div");
+      meta.className = "pdf-meta";
+      const a = document.createElement("span"); a.textContent = "ニックネーム:" + (userName.trim() || "　　　　　　");
+      const b = document.createElement("span"); b.textContent = dateStr + "　" + list.length + " / 100";
+      meta.append(a, b);
+      page.append(h, meta);
+    }
+    list.slice(p * PER, (p + 1) * PER).forEach((t, k) => {
+      const row = document.createElement("div"); row.className = "pdf-item";
+      const n = document.createElement("span"); n.className = "n"; n.textContent = (p * PER + k + 1) + ".";
+      const s = document.createElement("span"); s.textContent = t;
+      row.append(n, s);
+      page.appendChild(row);
+    });
+    const foot = document.createElement("div");
+    foot.className = "pdf-foot"; foot.textContent = (p + 1) + " / " + total;
+    page.appendChild(foot);
+    container.appendChild(page);
+  }
+}
+async function savePDF(){
+  const list = filled();
+  if(!list.length){ toast("まだ入力がありません"); return; }
+  const btn = $("#pdfBtn");
+  const stage = $("#pdfStage");
+  buildPages(list, stage);
+
+  // 外部ライブラリが読み込めない場合は、ブラウザの印刷機能(PDFとして保存)で代用
+  if(!window.html2canvas || !window.jspdf){
+    buildPages(list, $("#printArea"));
+    toast("印刷画面で「PDFとして保存」を選んでください");
+    setTimeout(() => window.print(), 600);
+    return;
+  }
+  btn.disabled = true; btn.textContent = "作成中…";
+  try{
+    const { jsPDF } = window.jspdf;
+    const pdf = new jsPDF({ unit:"mm", format:"a4" });
+    const pages = stage.querySelectorAll(".pdf-page");
+    for(let i = 0; i < pages.length; i++){
+      const canvas = await html2canvas(pages[i], { scale:2, backgroundColor:"#ffffff" });
+      const img = canvas.toDataURL("image/jpeg", 0.92);
+      let w = 210, h = 210 * canvas.height / canvas.width;
+      if(h > 297){ w = w * 297 / h; h = 297; }
+      if(i > 0) pdf.addPage();
+      pdf.addImage(img, "JPEG", 0, 0, w, h);
+    }
+    pdf.save("やりたいことリスト100_" + ymd() + ".pdf");
+    toast("PDFを保存しました");
+  }catch(e){
+    console.error(e);
+    toast("PDF作成に失敗しました。もう一度お試しください");
+  }finally{
+    stage.innerHTML = "";
+    btn.disabled = false; btn.textContent = "PDFに保存";
+  }
+}
+
+/* ---------- タブ ---------- */
+function showTab(name){
+  document.querySelectorAll("section").forEach(s => s.classList.toggle("active", s.id === "tab-" + name));
+  document.querySelectorAll("nav button").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
+  if(name === "shared") openShared();
+  window.scrollTo({top:0});
+}
+
+/* ---------- 起動 ---------- */
+function boot(loadOk){
+  $("#nameInput").value = userName;
+  renderList();
+  if(loadOk === false) $("#saveStatus").textContent = "⚠ サーバーから読み込めませんでした(この端末のデータを表示中)";
+  else if(items.some(s => s)) $("#saveStatus").textContent = "前回の入力を読み込みました";
+  if(DB_CONFIGURED && !USE_DB) toast("データベースに接続できないため、この端末だけに保存します");
+}
+
+/* ガチャの中身と、みんなのやりたいこと(+いいね数)をデータベースから取得(失敗時は上のリストを使用) */
+async function loadPrepared(){
+  try{
+    const { data, error } = await sb.from("prepared_items")
+      .select("content").eq("kind", "gacha").eq("active", true).order("sort_order").order("id");
+    if(error) throw error;
+    const ga = data.map(r => r.content);
+    if(ga.length) GACHA_LIST = ga;
+  }catch(e){ console.warn("prepared_items を取得できませんでした", e); }
+  await fetchShared();
+}
+
+/* 自分のデータをデータベースから読み込む(RLSにより自分の分だけ返る) */
+async function loadFromDB(){
+  try{
+    const [p, w] = await Promise.all([
+      sb.from("profiles").select("nickname").maybeSingle(),
+      sb.from("wishes").select("content,source,position").order("position")
+    ]);
+    if(p.error) throw p.error;
+    if(w.error) throw w.error;
+    if(dirty) return true;                       // 未送信の端末内データを優先(あとで送信)
+    if(p.data && p.data.nickname) userName = p.data.nickname;
+    if(w.data.length){
+      items = w.data.map(r => r.content);
+      srcMap = {};
+      w.data.forEach(r => { if(r.source !== "manual") srcMap[r.content] = r.source; });
+    }
+    try{ writeLocal(); }catch(e){}
+    return true;
+  }catch(e){
+    console.error(e);
+    return false;
+  }
+}
+
+function showWelcome(){
+  $("#welcomeLoading").hidden = true;
+  $("#welcomeForm").hidden = false;
+  $("#nickInput").value = userName;
+}
+async function startWithNickname(){
+  const err = $("#welcomeErr");
+  const nick = $("#nickInput").value.trim().slice(0, 30);
+  err.textContent = "";
+  if(!nick){ err.textContent = "ニックネームを入力してください"; return; }
+  const btn = $("#startBtn");
+  btn.disabled = true; btn.textContent = "接続中…";
+  try{
+    const { error } = await sb.auth.signInAnonymously();
+    if(error) throw error;
+    authed = true;
+    userName = nick;
+    $("#welcome").hidden = true;
+    boot();
+    pending = true;
+    saveNow();               // ニックネームと(あれば)入力済みの内容を送信
+  }catch(e){
+    console.error(e);
+    err.textContent = "接続できませんでした。少し待ってから、もう一度お試しください。";
+  }finally{
+    btn.disabled = false; btn.textContent = "はじめる";
+  }
+}
+
+async function init(){
+  load();
+  $("#nameInput").addEventListener("input", e => { userName = e.target.value; scheduleSave(); });
+  $("#addBtn").addEventListener("click", () => addRow(items.length));
+  $("#saveBtn").addEventListener("click", () => saveNow(true));
+  $("#gachaBtn").addEventListener("click", runGacha);
+  $("#pdfBtn").addEventListener("click", savePDF);
+  $("#startBtn").addEventListener("click", startWithNickname);
+  document.querySelectorAll(".seg button").forEach(b => b.addEventListener("click", () => {
+    sharedSort = b.dataset.sort;
+    renderShared(true);
+  }));
+  $("#nickInput").addEventListener("keydown", e => {
+    if(e.key === "Enter" && !e.isComposing && e.keyCode !== 229){ e.preventDefault(); startWithNickname(); }
+  });
+  document.querySelectorAll("nav button").forEach(b => b.addEventListener("click", () => showTab(b.dataset.tab)));
+  window.addEventListener("pagehide", () => saveNow());
+  window.addEventListener("online", () => { if(dirty) saveNow(); });
+  document.addEventListener("visibilitychange", () => { if(document.hidden) saveNow(); });
+
+  if(!USE_DB){ boot(); return; }          // 接続設定なし → この端末だけに保存
+
+  $("#welcome").hidden = false;           // 読み込み中は入力できないようにする
+  sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  await loadPrepared();
+  try{
+    const { data } = await sb.auth.getSession();
+    if(data && data.session){
+      authed = true;
+      const ok = await loadFromDB();
+      $("#welcome").hidden = true;
+      boot(ok);
+      if(dirty) saveNow();                // 前回送れなかった分を再送
+    }else{
+      showWelcome();                      // 初回:ニックネーム入力へ
+    }
+  }catch(e){
+    console.error(e);
+    showWelcome();
+  }
+}
+init();
+</script>
+</body>
+</html>
